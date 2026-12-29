@@ -48,7 +48,7 @@ func publish(path string, src io.Reader, mode os.FileMode, want string) error {
 }
 
 func publishWith(path string, src io.Reader, mode os.FileMode, want string, commit func(string, string) error) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".install-*")
+	tmp, err := createInstallTemp(filepath.Dir(path))
 	if err != nil {
 		return err
 	}

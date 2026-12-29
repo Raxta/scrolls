@@ -44,6 +44,9 @@ jobs:
           package-manager-cache: false
       - name: Build the embedded interface
         run: npm --prefix web ci && npm --prefix web run build
+      - name: Check Windows file ownership and access
+        if: runner.os == 'Windows'
+        run: go test -count=1 -v -run '^TestWindowsPrivateFiles$' ./internal/managed
       - name: Build signed test ZIPs with an ephemeral key
         run: go run ./internal/acceptance/build bin/kits
       - name: Run the native Windows kit

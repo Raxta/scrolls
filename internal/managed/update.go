@@ -181,7 +181,7 @@ func extract(ctx context.Context, root *os.Root, entry *zip.File) (string, error
 	if entry.Name == executableName() {
 		mode = 0700
 	}
-	dst, err := root.OpenFile(filepath.FromSlash(entry.Name), os.O_CREATE|os.O_EXCL|os.O_WRONLY, mode)
+	dst, err := createUpdateFile(root, filepath.FromSlash(entry.Name), mode)
 	if err != nil {
 		return "", errors.Join(err, src.Close())
 	}

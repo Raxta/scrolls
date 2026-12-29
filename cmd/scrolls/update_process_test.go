@@ -174,8 +174,8 @@ func TestUpdateProcess(t *testing.T) {
 			data := original.Profile.DataDir
 			candidate := filepath.Join(original.Root, "versions", "v1.2.4")
 			if point == "Selected the installation" {
-				saved := []byte(`{"schema":1,"harness_token":"saved-h","agent_token":"saved-a"}`)
-				if err := os.WriteFile(filepath.Join(original.Root, "config", "tokens.json"), saved, 0600); err != nil {
+				prompt := func(role string) (string, error) { return "saved-" + role, nil }
+				if _, err := original.StartConfig(config.StartOptions{SetTokens: true}, nil, prompt); err != nil {
 					t.Fatal(err)
 				}
 			}

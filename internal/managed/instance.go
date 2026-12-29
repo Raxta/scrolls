@@ -47,7 +47,7 @@ func (c Current) openLog() (*os.File, error) {
 		return nil, err
 	}
 	path := c.LogPath()
-	log, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND|os.O_CREATE|os.O_EXCL, 0600)
+	log, err := createServerLog(path)
 	if !errors.Is(err, os.ErrExist) {
 		return log, err
 	}

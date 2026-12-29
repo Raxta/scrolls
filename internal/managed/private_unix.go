@@ -22,6 +22,18 @@ func makePrivateDir(path string) error {
 	return os.Mkdir(path, 0o700)
 }
 
+func createInstallTemp(dir string) (*os.File, error) {
+	return os.CreateTemp(dir, ".install-*")
+}
+
+func createServerLog(path string) (*os.File, error) {
+	return os.OpenFile(path, os.O_WRONLY|os.O_APPEND|os.O_CREATE|os.O_EXCL, 0600)
+}
+
+func createUpdateFile(root *os.Root, name string, mode os.FileMode) (*os.File, error) {
+	return root.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, mode)
+}
+
 func replaceInstance(temp, target string) error { return os.Rename(temp, target) }
 
 func (m *maintenance) replaceEntry(temp, target string, previous Current) error {

@@ -1,6 +1,7 @@
 package managed
 
 import (
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"os"
@@ -84,14 +85,19 @@ func beginRemoval(root *os.Root) error {
 	return publishNew(filepath.Join(root.Name(), installedRecord), filepath.Join(root.Name(), removingRecord))
 }
 
-func makePrivateDir(path string) error {
+// An elevated token can default to a group owner. Set the user SID and
+// protected DACL at creation, before a file can receive private data.
+func privateDescriptor(inheritance string) (*windows.SECURITY_DESCRIPTOR, error) {
 	user, err := windows.GetCurrentProcessToken().GetTokenUser()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	sid := user.User.Sid.String()
-	// Protect the DACL at creation. Children inherit only this user's access.
-	sd, err := windows.SecurityDescriptorFromString("O:" + sid + "D:P(A;OICI;FA;;;" + sid + ")")
+	return windows.SecurityDescriptorFromString("O:" + sid + "D:P(A;" + inheritance + ";FA;;;" + sid + ")")
+}
+
+func makePrivateDir(path string) error {
+	sd, err := privateDescriptor("OICI")
 	if err != nil {
 		return err
 	}
@@ -102,6 +108,61 @@ func makePrivateDir(path string) error {
 	attr := windows.SecurityAttributes{SecurityDescriptor: sd}
 	attr.Length = uint32(unsafe.Sizeof(attr))
 	return windows.CreateDirectory(name, &attr)
+}
+
+func createInstallTemp(dir string) (*os.File, error) {
+	return createPrivateFile(nil, filepath.Join(dir, ".install-"+rand.Text()), windows.FILE_GENERIC_WRITE|windows.FILE_READ_ATTRIBUTES)
+}
+
+func createServerLog(path string) (*os.File, error) {
+	return createPrivateFile(nil, path, windows.FILE_GENERIC_WRITE&^windows.FILE_WRITE_DATA)
+}
+
+func createUpdateFile(root *os.Root, name string, _ os.FileMode) (*os.File, error) {
+	return createPrivateFile(root, name, windows.FILE_GENERIC_WRITE)
+}
+
+// NtCreateFile accepts both a security descriptor and a parent handle.
+// Keep ZIP extraction confined to root and never take over an existing file.
+func createPrivateFile(root *os.Root, path string, access uint32) (*os.File, error) {
+	open := os.Open
+	if root != nil {
+		if !filepath.IsLocal(path) {
+			return nil, os.ErrInvalid
+		}
+		open = root.Open
+	}
+	dir, err := open(filepath.Dir(path))
+	if err != nil {
+		return nil, err
+	}
+	defer dir.Close()
+	name, err := windows.NewNTUnicodeString(filepath.Base(path))
+	if err != nil {
+		return nil, err
+	}
+	sd, err := privateDescriptor("")
+	if err != nil {
+		return nil, err
+	}
+	attrs := windows.OBJECT_ATTRIBUTES{
+		RootDirectory:      windows.Handle(dir.Fd()),
+		ObjectName:         name,
+		Attributes:         windows.OBJ_CASE_INSENSITIVE | windows.OBJ_DONT_REPARSE,
+		SecurityDescriptor: sd,
+	}
+	attrs.Length = uint32(unsafe.Sizeof(attrs))
+	var handle windows.Handle
+	err = windows.NtCreateFile(&handle, access, &attrs, &windows.IO_STATUS_BLOCK{}, nil,
+		windows.FILE_ATTRIBUTE_NORMAL, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE, windows.FILE_CREATE,
+		windows.FILE_NON_DIRECTORY_FILE|windows.FILE_SYNCHRONOUS_IO_NONALERT, 0, 0)
+	if err != nil {
+		if status, ok := err.(windows.NTStatus); ok {
+			err = status.Errno()
+		}
+		return nil, &os.PathError{Op: "create", Path: path, Err: err}
+	}
+	return os.NewFile(uintptr(handle), path), nil
 }
 
 func checkAccess(path string, info os.FileInfo, private bool) error {
