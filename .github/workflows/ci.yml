@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  managed-acceptance:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            platform: windows-amd64
+            browser: C:/Program Files/Google/Chrome/Application/chrome.exe
+          - runner: ubuntu-24.04
+            platform: linux-amd64
+            browser: /usr/bin/google-chrome
+          - runner: macos-15
+            platform: darwin-arm64
+            browser: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    env:
+      GOTOOLCHAIN: local
+      CGO_ENABLED: '0'
+      SCROLLS_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+          package-manager-cache: false
+      - name: Build the embedded interface
+        run: npm --prefix web ci && npm --prefix web run build
+      - name: Build signed test ZIPs with an ephemeral key
+        run: go run ./internal/acceptance/build bin/kits
+      - name: Run the native Windows kit
+        if: runner.os == 'Windows'
+        run: |
+          Expand-Archive bin/kits/acceptance-windows-amd64.zip bin/native
+          ./bin/native/check.exe
+      - name: Run the native Linux or macOS kit
+        if: runner.os != 'Windows'
+        run: |
+          unzip -q bin/kits/acceptance-${{ matrix.platform }}.zip -d bin/native
+          ./bin/native/check
+      - name: Check the guides, process interruptions and startup failures
+        # The Linux race suite below already runs these tests.
+        if: runner.os != 'Linux'
+        run: go test -count=1 -v -timeout=15m -run '^Test(ZIPGuide|ManagedCommands|UnverifiedReleaseCannotInstall|UpdateProcess|RollbackProcess)$' ./cmd/scrolls
+
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          # Keep in sync with THIRD_PARTY_NOTICES.txt.
+          go-version: '1.27.4'
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+          package-manager-cache: false
+
+      - name: Verify the release workflow helpers
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          fi
+          python3 -B -m unittest discover -s .github
+
+      - name: Check the guides and build the web interface
+        run: |
+          make web-install
+          node web/check-docs.mjs
+          npm --prefix web run typecheck
+          npm --prefix web test
+          make web-build
+
+      - name: Check Git support for local commit tests
+        run: git --no-lazy-fetch --version
+
+      - name: Check Go dependencies and sources
+        run: |
+          go mod download
+          go mod verify
+          go vet ./...
+
+      - name: Run Go, migration and Chrome tests with the race detector
+        env:
+          CGO_ENABLED: '1'
+        run: |
+          SCROLLS_BROWSER=$(command -v google-chrome)
+          export SCROLLS_BROWSER
+          "$SCROLLS_BROWSER" --version
+          # Includes TestZIPGuide (help and POSIX examples) and make test-migration.
+          go test -race -count=1 -v -timeout=30m ./...
+
+      - name: Cross-compile without CGO
+        run: make build-windows-amd64 build-linux-amd64 build-darwin-arm64
+
+      - name: Check for changes to the source tree
+        run: |
+          changes=$(git status --porcelain)
+          if [[ -n "$changes" ]]; then
+            echo "$changes"
+            exit 1
+          fi

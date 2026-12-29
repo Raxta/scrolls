@@ -1,0 +1,376 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: var(--color-white);
+  --color-panel: var(--color-slate-100);
+  --color-subtle: var(--color-slate-200);
+  --color-line: var(--color-slate-300);
+  --color-edge: var(--color-slate-400);
+  --color-overlay: var(--color-slate-900);
+  --color-heading: var(--color-slate-950);
+  --color-body: var(--color-slate-900);
+  --color-secondary: var(--color-slate-700);
+  --color-muted: var(--color-slate-600);
+  --color-focus: var(--color-indigo-600);
+  --color-selection: var(--color-indigo-700);
+  --color-selected: var(--color-white);
+
+  --color-accent: var(--color-indigo-800);
+  --color-accent-strong: var(--color-indigo-950);
+  --color-success: var(--color-emerald-900);
+  --color-danger: var(--color-rose-900);
+  --color-warning: var(--color-amber-900);
+  --color-info: var(--color-sky-900);
+  --color-epic: var(--color-cyan-900);
+  --color-adr: var(--color-purple-900);
+  --color-doc: var(--color-teal-900);
+
+  --color-accent-fill: var(--color-indigo-600);
+  --color-success-fill: var(--color-emerald-700);
+  --color-danger-fill: var(--color-rose-600);
+  --color-warning-fill: var(--color-amber-700);
+  --color-info-fill: var(--color-sky-700);
+  --color-epic-fill: var(--color-cyan-700);
+  --color-adr-fill: var(--color-purple-700);
+  --color-doc-fill: var(--color-teal-700);
+  --color-review-fill: var(--color-violet-600);
+  --color-backlog: var(--color-slate-500);
+  --color-canceled: var(--color-slate-700);
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: var(--color-slate-950);
+  --color-panel: var(--color-slate-900);
+  --color-subtle: var(--color-slate-800);
+  --color-line: var(--color-slate-800);
+  --color-edge: var(--color-slate-700);
+  --color-overlay: var(--color-black);
+  --color-heading: var(--color-white);
+  --color-body: var(--color-slate-100);
+  --color-secondary: var(--color-slate-300);
+  --color-muted: #aebdd2;
+  --color-focus: var(--color-indigo-300);
+  --color-selection: var(--color-indigo-200);
+  --color-selected: var(--color-indigo-950);
+
+  --color-accent: var(--color-indigo-300);
+  --color-accent-strong: var(--color-indigo-100);
+  --color-success: var(--color-emerald-300);
+  --color-danger: var(--color-rose-200);
+  --color-warning: var(--color-amber-200);
+  --color-info: var(--color-sky-200);
+  --color-epic: var(--color-cyan-200);
+  --color-adr: var(--color-purple-200);
+  --color-doc: var(--color-teal-200);
+
+  --color-accent-fill: var(--color-indigo-400);
+  --color-success-fill: var(--color-emerald-400);
+  --color-danger-fill: var(--color-rose-400);
+  --color-warning-fill: var(--color-amber-400);
+  --color-info-fill: var(--color-sky-400);
+  --color-epic-fill: var(--color-cyan-400);
+  --color-adr-fill: var(--color-purple-400);
+  --color-doc-fill: var(--color-teal-400);
+  --color-review-fill: var(--color-violet-400);
+  --color-backlog: var(--color-slate-400);
+  --color-canceled: var(--color-slate-500);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    color: var(--color-selected);
+    background-color: var(--color-selection);
+  }
+}
+
+.markdown-body {
+  color: var(--color-body);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  word-break: break-word;
+}
+
+.markdown-body--compact {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.markdown-body > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  color: var(--color-heading);
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 1.5rem;
+  margin-bottom: 0.65rem;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 5rem;
+}
+
+.markdown-body h1 {
+  font-size: 1.5rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.markdown-body h2 {
+  font-size: 1.25rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.markdown-body h3 {
+  font-size: 1.075rem;
+}
+
+.markdown-body h4 {
+  font-size: 0.975rem;
+}
+
+.markdown-body p {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin-top: 0.65rem;
+  margin-bottom: 0.75rem;
+  padding-left: 1.5rem;
+}
+
+.markdown-body ul {
+  list-style-type: disc;
+}
+
+.markdown-body ol {
+  list-style-type: decimal;
+}
+
+.markdown-body li {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.markdown-body li > ul,
+.markdown-body li > ol {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.markdown-body blockquote {
+  margin: 0.85rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--color-accent-fill);
+  background: var(--color-panel);
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: var(--color-secondary);
+}
+
+.markdown-body hr {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.markdown-body a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.markdown-body .md-issue {
+  position: relative;
+  color: var(--color-danger);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.22em;
+  cursor: help;
+}
+
+.markdown-body .md-issue.warning {
+  color: var(--color-warning);
+}
+
+.md-issue [role="tooltip"] {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  inset: 100% auto auto 0;
+  width: max-content;
+  max-width: min(22rem, 72vw);
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-edge);
+  border-radius: 0.5rem;
+  background: var(--color-panel);
+  color: var(--color-body);
+  font: 0.8rem/1.6 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.md-issue:is(:hover, :focus) [role="tooltip"] {
+  display: block;
+}
+
+[data-source].source-focus,
+.markdown-body :target {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+  border-radius: 0.25rem;
+}
+
+.markdown-body a:hover {
+  color: var(--color-accent-strong);
+}
+
+.markdown-body a.md-entity-link,
+.markdown-body a.md-artifact-link {
+  --link-fill: var(--color-accent-fill);
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.375rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82em;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid color-mix(in oklab, var(--link-fill) 35%, transparent);
+  background: color-mix(in oklab, var(--link-fill) 12%, transparent);
+}
+
+.markdown-body a.md-entity-link:hover,
+.markdown-body a.md-artifact-link:hover {
+  background: color-mix(in oklab, var(--link-fill) 20%, transparent);
+  border-color: var(--link-fill);
+}
+
+.markdown-body a.md-entity-link--adr {
+  --link-fill: var(--color-adr-fill);
+  color: var(--color-adr);
+}
+
+.markdown-body a.md-entity-link--doc {
+  --link-fill: var(--color-doc-fill);
+  color: var(--color-doc);
+}
+
+.markdown-body a.md-artifact-link {
+  --link-fill: var(--color-success-fill);
+  color: var(--color-success);
+  cursor: pointer;
+}
+
+.markdown-body a[data-source] {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body :not(pre) > code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 0.12rem 0.38rem;
+  border-radius: 0.375rem;
+  background: var(--color-subtle);
+  border: 1px solid var(--color-edge);
+  color: var(--color-body);
+}
+
+.markdown-body pre {
+  margin: 0.9rem 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  border-radius: 0.65rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-canvas);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.markdown-body pre code {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: inherit;
+}
+
+.markdown-body table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.markdown-body th,
+.markdown-body td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-line);
+  text-align: left;
+}
+
+.markdown-body th {
+  background: var(--color-panel);
+  color: var(--color-body);
+  font-weight: 600;
+}
+
+.markdown-body tr:nth-child(even) td {
+  background: var(--color-panel);
+}
+
+.markdown-body img {
+  max-width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-line);
+}
+
+/* Markdown fences and artifact previews share the same highlight.js tokens. */
+.hljs {
+  color: var(--color-body);
+  background: var(--color-canvas);
+}
+
+.hljs-comment, .hljs-quote, .hljs-code { color: var(--color-muted); }
+.hljs-keyword, .hljs-type, .hljs-doctag, .hljs-bullet { color: var(--color-danger); }
+.hljs-title, .hljs-section, .hljs-selector-class, .hljs-selector-id { color: var(--color-adr); }
+.hljs-number, .hljs-literal, .hljs-attr, .hljs-attribute, .hljs-variable,
+.hljs-operator, .hljs-meta, .hljs-selector-attr { color: var(--color-info); }
+.hljs-string, .hljs-regexp, .hljs-link { color: var(--color-accent); }
+.hljs-symbol, .hljs-built_in { color: var(--color-warning); }
+.hljs-selector-tag, .hljs-selector-pseudo, .hljs-name { color: var(--color-success); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong, .hljs-section { font-weight: bold; }
+
+.hljs-addition {
+  color: var(--color-success);
+  background: color-mix(in oklab, var(--color-success-fill) 12%, transparent);
+}
+
+.hljs-deletion {
+  color: var(--color-danger);
+  background: color-mix(in oklab, var(--color-danger-fill) 12%, transparent);
+}

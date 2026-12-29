@@ -1,0 +1,40 @@
+name: Feature request / Предложение
+description: Suggest an improvement to Scrolls. Предложите улучшение Scrolls.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. [Report vulnerabilities privately](https://github.com/Raxta/scrolls/security/advisories/new).
+        Remove tokens, project data and personal paths from examples, logs and screenshots.
+
+        Обращение будет общедоступным. [Сообщайте об уязвимостях конфиденциально](https://github.com/Raxta/scrolls/security/advisories/new).
+        Удалите токены, данные проектов и личные пути из примеров, журналов и снимков.
+  - type: textarea
+    id: task
+    attributes:
+      label: What do you need to do? / Какую задачу вы решаете?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Current steps / Текущие действия
+      description: Give a minimal example with fictional data. Приведите минимальный пример на вымышленных данных.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Proposed result / Желаемый результат
+      description: How would you check it? Как проверить результат?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Scrolls version / Версия Scrolls
+      description: 'Use `scrolls --version` if available. Если возможно, укажите вывод `scrolls --version`.'
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version / ОС и версия

@@ -1,0 +1,554 @@
+{
+  "version": 1,
+  "description": "Примеры для изолированного проекта Scrolls. request содержит params для tools/call. Это набор данных без исполняемого кода.",
+  "contract_notes": "current — поля действующего API. proposed — поля после доработки. expect задаёт поведение после исправления. Подставить значения variables до отправки.",
+  "fixtures": {
+    "active": {
+      "project": "demo",
+      "prefix": "TST",
+      "status": "active",
+      "ticket": "TST-001",
+      "absent": [
+        "TST-998",
+        "TST-999",
+        "ADR-999"
+      ],
+      "adr": "ADR-001",
+      "pointer": {
+        "doc_id": "docs/decisions/android-client",
+        "external_source": "demo",
+        "external_id": "navigation/docs/decisions/android-client",
+        "tags": [
+          "reference",
+          "decision"
+        ],
+        "body": "[Открыть ADR-001 · Android-клиент](scrolls://projects/demo/adr/ADR-001)\n\n[Все архитектурные решения](scrolls://projects/demo/docs/decisions)\n\nФайл решения в Git — `android-client.md`."
+      },
+      "index_doc": "docs/decisions",
+      "attachments": [
+        {
+          "rel_source": "docs/design/index.html",
+          "body": "<!doctype html><title>Demo</title><p>Demo</p>"
+        },
+        {
+          "rel_source": "docs/validation/ext-068/direct.csv",
+          "body": "id\n1\n"
+        },
+        {
+          "rel_source": "docs/validation/ext-068/direct.py",
+          "body": "# example\n"
+        }
+      ],
+      "owner_uid": "demo:ticket:TST-001",
+      "gallery": {
+        "doc_id": "docs/repro-gallery",
+        "external_source": "demo",
+        "external_id": "navigation/docs/repro-gallery",
+        "tags": [
+          "index"
+        ],
+        "body": "[Материалы](scrolls://projects/demo/docs/decisions)",
+        "attachment": {
+          "rel_source": "docs/repro/summary.csv",
+          "body": "id\n2\n"
+        }
+      }
+    },
+    "archived": "Независимая копия active после перевода в archived.",
+    "indexed": "Отдельная копия active. Тестовый стенд сохраняет документы с телами L01–L05 до V01 и V02. Исходные dry_run не создают данных."
+  },
+  "variables": {
+    "registry_revision": "list_aliases(project=demo).revision, в том числе пустая строка",
+    "pointer_revision": "get_entity(uid=demo:doc:docs/decisions/android-client).revision",
+    "project_revision": "get_entity(uid=demo:project:demo).revision",
+    "gallery_revision": "get_entity(uid=demo:doc:docs/repro-gallery).revision",
+    "pointer_sha256": "SHA-256 тела указателя из свежего предварительного плана D02, поле после доработки"
+  },
+  "cases": [
+    {
+      "id": "L01",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "import_batch",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "run_id": "spec-l01",
+          "docs": [
+            {
+              "doc_id": "docs/check-l01",
+              "title": "Проверка L01",
+              "source_path": "docs/check-l01.md",
+              "body": "SHA-256, UTF-8, P-384. Цвет `#aa323a`. Папка `C:\\demo\\server`."
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Нет обязательных битых ссылок и рёбер к вымышленным тикетам.",
+        "В link_summary.by_reason отсутствуют missing_target, missing_fragment и invalid_path либо их значения равны нулю."
+      ]
+    },
+    {
+      "id": "L02",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "import_batch",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "run_id": "spec-l02",
+          "docs": [
+            {
+              "doc_id": "docs/check-l02",
+              "title": "Проверка L02",
+              "source_path": "docs/check-l02.md",
+              "body": "См. TST-001 и TST-999. [Отсутствует](scrolls://projects/demo/tickets/TST-998). Текст RFC-5424."
+            }
+          ]
+        }
+      },
+      "expect": [
+        "TST-001 разрешён в demo:ticket:TST-001.",
+        "Два missing_target для TST-999 и TST-998. Нет тикета RFC-5424."
+      ]
+    },
+    {
+      "id": "L03",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "import_batch",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "run_id": "spec-l03",
+          "docs": [
+            {
+              "doc_id": "docs/check-l03",
+              "title": "Проверка L03",
+              "source_path": "docs/check-l03.md",
+              "body": "[A01](#test-a01) [A02](#test-a02) [Нет](#test-a03)\n\n<a name=\"test-a01\"></a>\n\n<a id=\"test-a02\"></a>"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Первые две ссылки разрешаются. Ровно один missing_fragment для test-a03."
+      ]
+    },
+    {
+      "id": "L04",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "import_batch",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "run_id": "spec-l04",
+          "docs": [
+            {
+              "doc_id": "docs/check-l04",
+              "title": "Проверка L04",
+              "source_path": "docs/check-l04.md",
+              "body": "## Проверка\n\n## Проверка\n\n[Повтор](#проверка-1) [Кодировка](#%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0)\n\n[Адрес](https://example.org/docs/TST-999/test)\n\n```sh\ncat docs/absent.md\n```"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Обе внутренние ссылки работают. Нет вложенного ребра TST-999 и ссылки на absent.md. Сетевых запросов нет."
+      ]
+    },
+    {
+      "id": "L05",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "import_batch",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "run_id": "spec-l05",
+          "docs": [
+            {
+              "doc_id": "docs/check-l05",
+              "title": "Проверка L05",
+              "source_path": "docs/check-l05.md",
+              "body": "`wails://localhost` `features/settings/Foo.vue:116` `docs/future/` `#f6f6f3` `#[repr(u16)]` `MinVersion: tls.VersionTLS13`"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Ни одно упоминание не является обязательной битой ссылкой. Для будущего каталога допустим unresolved_hint."
+      ]
+    },
+    {
+      "id": "L06",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "resolve_links",
+        "arguments": {
+          "project": "demo",
+          "source_uid": "demo:ticket:TST-001",
+          "links": [
+            {
+              "raw": "docs/design/index.html#chat",
+              "kind": "workspace_path"
+            },
+            {
+              "raw": "docs/design/index.html#general",
+              "kind": "workspace_path"
+            },
+            {
+              "raw": "../../../../outside.md",
+              "kind": "markdown_link"
+            },
+            {
+              "raw": "scrolls://projects/demo/adr/ADR-999"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Два первых результата ведут к одному HTML-вложению, сохраняют разные фрагменты и не получают missing_fragment.",
+        "Явный выход за корень даёт invalid_path, отсутствующий ADR даёт missing_target."
+      ]
+    },
+    {
+      "id": "L07",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "import_batch",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "run_id": "spec-l07",
+          "docs": [
+            {
+              "ref": "guide",
+              "doc_id": "docs/repro-guide",
+              "title": "Инструкция",
+              "source_path": "docs/probe/diagnostics.md",
+              "body": "### Ожидание при проверке доступа к звонку\n\nРезультат."
+            },
+            {
+              "ref": "report",
+              "doc_id": "docs/repro-report",
+              "title": "Отчёт",
+              "source_path": "docs/probe/tickets/group-calls/GC-031.md",
+              "body": "[Метрики и поля\nжурнала](../../diagnostics.md#ожидание-при-проверке-доступа-к-звонку)"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Относительная ссылка с переносом строки в подписи ведёт в docs/repro-guide. Ожидается ноль неразрешённых ссылок."
+      ]
+    },
+    {
+      "id": "L08",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "resolve_links",
+        "arguments": {
+          "project": "demo",
+          "source_uid": "demo:ticket:TST-001",
+          "links": [
+            {
+              "raw": "docs/validation/ext-068/direct.csv",
+              "kind": "workspace_path"
+            },
+            {
+              "raw": "docs/validation/ext-068/direct.py",
+              "kind": "workspace_path"
+            },
+            {
+              "raw": "docs/validation/ext-068/direct",
+              "kind": "workspace_path"
+            },
+            {
+              "raw": "docs\\validation\\ext-068\\direct.csv",
+              "kind": "workspace_path"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Результаты 1 и 4 указывают на один CSV. Результат 2 указывает на отдельный файл Python. Результат 3 даёт ambiguous_target с обеими доступными целями."
+      ]
+    },
+    {
+      "id": "D01",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "retire_docs",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "run_id": "spec-d01",
+          "prefix": "navigation/"
+        }
+      },
+      "expect": [
+        "Вывести список кандидатов, включая docs/decisions/android-client. По одному префиксу снятие невозможно."
+      ]
+    },
+    {
+      "id": "D02",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "retire_docs",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "run_id": "spec-d02",
+          "expected_aliases_revision": "${registry_revision}",
+          "docs": [
+            {
+              "doc_uid": "demo:doc:docs/decisions/android-client",
+              "expected_revision": "${pointer_revision}",
+              "target_uid": "demo:adr:ADR-001"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Вернуть прежние адреса, входящие связи и план с контрольной суммой. Если осталось unique_content, показать причину и путь индивидуального согласования. Не применять план."
+      ]
+    },
+    {
+      "id": "D03",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "retire_docs",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "run_id": "spec-d03",
+          "expected_aliases_revision": "${registry_revision}",
+          "docs": [
+            {
+              "doc_uid": "demo:doc:docs/decisions/android-client",
+              "expected_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+              "target_uid": "demo:adr:ADR-001"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "CONFLICT. Не менять данные и не выдавать применимый план для устаревшего документа."
+      ]
+    },
+    {
+      "id": "D04",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "retire_docs",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "expected_aliases_revision": "${registry_revision}",
+          "run_id": "spec-d04",
+          "docs": [
+            {
+              "doc_uid": "demo:doc:docs/repro-gallery",
+              "expected_revision": "${gallery_revision}",
+              "target_uid": "demo:doc:docs/decisions"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Среди блокировок есть missing_owner. Файл остаётся у исходной страницы."
+      ]
+    },
+    {
+      "id": "D05",
+      "fixture": "active",
+      "contract": "current",
+      "request": {
+        "name": "retire_docs",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "expected_aliases_revision": "${registry_revision}",
+          "run_id": "spec-d05",
+          "docs": [
+            {
+              "doc_uid": "demo:doc:docs/repro-gallery",
+              "expected_revision": "${gallery_revision}",
+              "target_uid": "demo:doc:docs/decisions",
+              "new_owner_uid": "demo:project:demo",
+              "expected_owner_revision": "${project_revision}"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Блокировка missing_owner снята. План сохраняет ID и хеш вложения, показывает прежнего и нового владельцев. Файл остаётся на месте до применения."
+      ]
+    },
+    {
+      "id": "D06",
+      "fixture": "active",
+      "contract": "proposed",
+      "request": {
+        "name": "retire_docs",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "expected_aliases_revision": "${registry_revision}",
+          "run_id": "spec-d06",
+          "docs": [
+            {
+              "doc_uid": "demo:doc:docs/decisions/android-client",
+              "expected_revision": "${pointer_revision}",
+              "target_uid": "demo:adr:ADR-001",
+              "content_review": {
+                "decision": "preserve_snapshot",
+                "expected_body_sha256": "${pointer_sha256}",
+                "reason": "Проверен текст служебного указателя. Полная версия сохраняется в снимке."
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Обработать согласование только этой версии и только для unique_content. В отсутствие иных блокировок вернуть применимый план с новой контрольной суммой. Данные не менять."
+      ]
+    },
+    {
+      "id": "A01",
+      "fixture": "archived",
+      "contract": "current",
+      "request": {
+        "name": "retire_docs",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "run_id": "spec-a01",
+          "tag": "reference"
+        }
+      },
+      "expect": [
+        "Без режима обслуживания сохраняется PRECONDITION_FAILED с причиной project_archived."
+      ]
+    },
+    {
+      "id": "A02",
+      "fixture": "archived",
+      "contract": "proposed",
+      "request": {
+        "name": "retire_docs",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "run_id": "spec-a02",
+          "maintenance": true,
+          "maintenance_reason": "Проверка ссылок в архиве",
+          "expected_project_revision": "${project_revision}",
+          "expected_aliases_revision": "${registry_revision}",
+          "docs": [
+            {
+              "doc_uid": "demo:doc:docs/decisions/android-client",
+              "expected_revision": "${pointer_revision}",
+              "target_uid": "demo:adr:ADR-001"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "Проверка доступна Harness без смены статуса проекта. Отрабатывают те же ограничения на содержимое и ревизии, что в D02."
+      ]
+    },
+    {
+      "id": "A03",
+      "fixture": "archived",
+      "contract": "proposed",
+      "request": {
+        "name": "retire_docs",
+        "arguments": {
+          "project": "demo",
+          "actor": "spec-check",
+          "dry_run": true,
+          "expected_aliases_revision": "${registry_revision}",
+          "run_id": "spec-a03",
+          "maintenance": true,
+          "maintenance_reason": "Тест устаревшей ревизии",
+          "expected_project_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+          "docs": [
+            {
+              "doc_uid": "demo:doc:docs/decisions/android-client",
+              "expected_revision": "${pointer_revision}",
+              "target_uid": "demo:adr:ADR-001"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "CONFLICT. Не менять статус архива и его содержимое."
+      ]
+    },
+    {
+      "id": "V01",
+      "fixture": "indexed",
+      "contract": "current",
+      "request": {
+        "name": "validate_project",
+        "arguments": {
+          "project": "demo",
+          "rescan": true,
+          "check_links": true,
+          "check_artifact_links": true,
+          "check_cross_project_links": true,
+          "limit": 2
+        }
+      },
+      "expect": [
+        "После загрузки сохранённых тестовых примеров все обязательные ошибки видны через list_broken_links. Сравнить число вхождений и уникальных целей. Одна страница не ограничивает общие счётчики."
+      ]
+    },
+    {
+      "id": "V02",
+      "fixture": "indexed",
+      "contract": "current",
+      "request": {
+        "name": "list_broken_links",
+        "arguments": {
+          "project": "demo",
+          "severity": "error",
+          "limit": 2
+        }
+      },
+      "expect": [
+        "Пройти по next_cursor до конца. Для одной ревизии суммарное количество записей равно полю errors полной проверки V01."
+      ]
+    }
+  ]
+}

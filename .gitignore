@@ -1,0 +1,38 @@
+# Binaries
+/scrolls
+/scrolls.exe
+/bin/
+/dist/
+*.exe
+*.out
+*.test
+
+# Go coverage
+coverage.out
+
+# Frontend build & dependencies
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+
+# Local data, configuration and reports
+scrolls-data/
+/projects/
+/_artifacts/
+/_audit/
+/_index/
+/reports/
+*.log
+.env
+.env.*
+!.env.example
+
+# Private review inputs. The test suite uses e2e/testdata/.
+/scrolls-fixes-cases.json
+/scrolls-fixes-spec.md
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

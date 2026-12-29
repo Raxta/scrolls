@@ -1,0 +1,43 @@
+name: Bug report / Ошибка
+description: Report a reproducible problem. Сообщите об ошибке, которую можно повторить.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. [Report vulnerabilities privately](https://github.com/Raxta/scrolls/security/advisories/new).
+        Remove tokens, project data and personal paths from examples, logs and screenshots.
+
+        Обращение будет общедоступным. [Сообщайте об уязвимостях конфиденциально](https://github.com/Raxta/scrolls/security/advisories/new).
+        Удалите токены, данные проектов и личные пути из примеров, журналов и снимков.
+  - type: input
+    id: version
+    attributes:
+      label: Scrolls version / Версия Scrolls
+      description: 'Use the output of `scrolls --version`. Укажите вывод `scrolls --version`.'
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version / ОС и версия
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal steps to reproduce / Минимальные шаги воспроизведения
+      description: Use fictional data. Используйте вымышленные данные.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result / Ожидаемый результат
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result / Фактический результат
+    validations:
+      required: true
