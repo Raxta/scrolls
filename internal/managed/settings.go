@@ -11,18 +11,23 @@ import (
 
 // Current is safe to inspect for status. Loading it never opens the token file.
 type Current struct {
-	Root         string
-	Installation Installation
-	Profile      Profile
+	Root          string
+	Installation  Installation
+	Profile       Profile
+	packageBinary string
 }
 
 // Load reads the selected installation without creating or repairing anything.
 func Load() (Current, error) {
-	root, err := RootDir()
+	return Distribution{}.Load()
+}
+
+func (d Distribution) Load() (Current, error) {
+	root, err := d.rootDir()
 	if err != nil {
 		return Current{}, err
 	}
-	return loadInstallation(root, false)
+	return d.load(root, false)
 }
 
 func loadInstallation(root string, removing bool) (Current, error) {

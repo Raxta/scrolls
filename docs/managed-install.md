@@ -4,9 +4,23 @@
 
 [Verify the release](release.md) before extraction. Follow the [guide inside the ZIP](first-run.md) for PowerShell and POSIX examples. Use the extracted program for `install` and `uninstall`. For other managed commands use the installed path printed by `install`. The target platforms below describe file locations. Test each platform separately.
 
+## Package managers
+
+Starting with v0.1.1, a package can run the release executable directly. A plain file named `scrolls.package` beside the actual executable selects `chocolatey` on Windows or `homebrew` on macOS and Linux. Only the package manager supplies this file. Do not add it to a ZIP installation. Scrolls resolves executable links before looking for the file. The working directory has no effect. An unknown value or a linked marker causes an error.
+
+Use `scrolls start`, `scrolls status` and `scrolls stop` from the package. Only the first start creates a profile. The package reuses its v0.1.0 profile and runs directly from the package directory. A standalone ZIP keeps its own profile.
+
+| Package | Profile |
+| --- | --- |
+| Chocolatey | `%LOCALAPPDATA%\Scrolls-Chocolatey` |
+| Homebrew on macOS | `~/Library/Application Support/Scrolls-Homebrew` |
+| Homebrew on Linux | `~/.local/share/scrolls-homebrew` |
+
+Stop the server for each user and back up the entire profile before an upgrade or removal. Use `choco upgrade scrolls` or `brew upgrade scrolls`. Use `choco uninstall scrolls` or `brew uninstall scrolls` to remove the application and keep the profile. The package rejects `scrolls install`, `update`, `update --check`, `rollback` and `uninstall`. If a previous release is still running, use `scrolls stop` before starting the new one.
+
 ## Commands and exit codes
 
-One operating system user has one managed installation and one active data directory. Other directories can run separately with `serve`. Each version ships as one executable with the embedded UI and no CGO. No administrator, service, login hook or build tools are required.
+The following contract applies to the standalone ZIP. One operating system user has one managed installation and one active data directory. Other directories can run separately with `serve`. Each version ships as one executable with the embedded UI and no CGO. No administrator, service, login hook or build tools are required.
 
 Run `scrolls <command> --help` or `-h` for each managed command. Show its syntax below, defaults, effects, confirmation rules and exit codes. Help returns 0 without reading secrets, contacting a server or changing files. Invalid usage returns 2. A failure, refusal, cancellation or timeout returns 1 with a diagnostic and next action. Successful commands return 0 except for the state codes below. Never report success for incomplete work.
 

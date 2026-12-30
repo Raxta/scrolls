@@ -92,7 +92,7 @@ func (c Current) Rollback(ctx context.Context, id string, confirm func(RollbackP
 		}
 	}
 	target.Retained = retainedFiles(i, target)
-	previous := Current{c.Root, target, c.Profile}
+	previous := Current{Root: c.Root, Installation: target, Profile: c.Profile}
 	if err := verifyVersion(previous); err != nil {
 		return fmt.Errorf("check the retained release: %w", err)
 	}

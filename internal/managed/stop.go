@@ -10,11 +10,19 @@ import (
 // Absent distinguishes an uninstalled application from an incomplete
 // installation or a profile that can no longer be loaded.
 func Absent() bool {
-	root, err := RootDir()
+	return Distribution{}.Absent()
+}
+
+func (d Distribution) Absent() bool {
+	root, err := d.rootDir()
 	if err != nil {
 		return false
 	}
-	for _, name := range []string{installedRecord, installingRecord, removingRecord} {
+	records := []string{installedRecord, installingRecord, removingRecord}
+	if d.Manager != "" {
+		records = []string{filepath.Join("config", "profile.json")}
+	}
+	for _, name := range records {
 		if _, err := os.Lstat(filepath.Join(root, name)); !errors.Is(err, os.ErrNotExist) {
 			return false
 		}

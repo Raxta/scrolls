@@ -90,8 +90,11 @@ func (c Current) readInstance() (Instance, error) {
 		return Instance{}, err
 	}
 	addr, err := netip.ParseAddrPort(i.Control)
+	// Package upgrades can replace the executable before the old process exits.
+	// Status and stop must still authenticate the previous version.
+	validTag := i.Tag == c.Installation.Tag || c.packageBinary != "" && tagPattern.MatchString(i.Tag)
 	if err != nil || addr.Addr().String() != "127.0.0.1" || addr.Port() == 0 || i.Schema != 1 || i.InstanceID == "" || i.PID <= 0 || i.StartedAt.IsZero() ||
-		i.InstallID != c.Installation.InstallID || i.Tag != c.Installation.Tag || i.DataDir != c.Profile.DataDir || i.DataIdentity != c.Profile.DataIdentity {
+		i.InstallID != c.Installation.InstallID || !validTag || i.DataDir != c.Profile.DataDir || i.DataIdentity != c.Profile.DataIdentity {
 		return Instance{}, errors.New("instance does not match this installation")
 	}
 	return i, nil

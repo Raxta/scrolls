@@ -13,10 +13,17 @@ import (
 )
 
 func RootDir() (string, error) {
+	return Distribution{}.rootDir()
+}
+
+func (d Distribution) rootDir() (string, error) {
 	var base, sub string
 	switch runtime.GOOS {
 	case "windows":
 		base, sub = os.Getenv("LOCALAPPDATA"), "Scrolls"
+		if d.Manager == "choco" {
+			sub += "-Chocolatey"
+		}
 	case "linux", "darwin":
 		home, err := os.UserHomeDir()
 		if err != nil {
@@ -25,6 +32,11 @@ func RootDir() (string, error) {
 		base, sub = home, ".local/share/scrolls"
 		if runtime.GOOS == "darwin" {
 			sub = "Library/Application Support/Scrolls"
+			if d.Manager == "brew" {
+				sub += "-Homebrew"
+			}
+		} else if d.Manager == "brew" {
+			sub += "-homebrew"
 		}
 	default:
 		return "", errors.New("unsupported installation platform")

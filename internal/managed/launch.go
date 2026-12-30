@@ -23,22 +23,40 @@ const startupTimeout = 2 * time.Minute
 
 // This message is sent once through the anonymous stdin pipe. Never log it.
 type startup struct {
-	ID, InstallID string
-	Config        config.Config
-	Tokens        tokenPair
-	DataLock      uintptr
+	ID, InstallID               string
+	PackageTag, PackageRevision string
+	Config                      config.Config
+	Tokens                      tokenPair
+	DataLock                    uintptr
 }
 
 func (c Current) binary() string {
+	if c.packageBinary != "" {
+		return c.packageBinary
+	}
 	return filepath.Join(c.Root, "versions", c.Installation.Tag, executableName())
 }
 
 // LockInstallation serializes management commands and loads the selected
 // version only after acquiring the lock. The caller must close the lock.
 func LockInstallation(ctx context.Context) (Current, *datalock.Lock, error) {
-	root, err := RootDir()
+	return Distribution{}.LockInstallation(ctx, false)
+}
+
+func (d Distribution) LockInstallation(ctx context.Context, create bool) (Current, *datalock.Lock, error) {
+	root, err := d.rootDir()
 	if err != nil {
 		return Current{}, nil, err
+	}
+	if d.Manager != "" {
+		if create {
+			if err := os.MkdirAll(filepath.Dir(root), 0700); err != nil {
+				return Current{}, nil, err
+			}
+		}
+		if err := ensurePrivateDir(root, create); err != nil {
+			return Current{}, nil, err
+		}
 	}
 	wait, cancel := context.WithTimeout(ctx, startupTimeout)
 	defer cancel()
@@ -47,14 +65,14 @@ func LockInstallation(ctx context.Context) (Current, *datalock.Lock, error) {
 		return Current{}, nil, err
 	}
 
-	current, err := Load()
+	if root != lock.Dir {
+		lock.Close()
+		return Current{}, nil, errors.New("installation changed")
+	}
+	current, err := d.load(lock.Dir, create)
 	if err != nil {
 		lock.Close()
 		return Current{}, nil, err
-	}
-	if current.Root != lock.Dir {
-		lock.Close()
-		return Current{}, nil, errors.New("installation changed")
 	}
 	return current, lock, nil
 }
@@ -88,6 +106,9 @@ func (current Current) Start(ctx context.Context, opts config.StartOptions, look
 		if err != nil || instance.State != "running" || (opts.Listen != "" && opts.Listen != instance.Requested) ||
 			(opts.MaxArtifactMB != 0 && opts.MaxArtifactMB != instance.MaxArtifactMB) {
 			return Instance{}, errors.New("cannot confirm an identical running instance. Check scrolls status")
+		}
+		if instance.Tag != current.Installation.Tag {
+			return Instance{}, errors.New("run scrolls stop before starting the new package version")
 		}
 		if err := CheckReadiness(ctx, instance.Listen); err != nil {
 			return Instance{}, errors.New("the current server is not ready. Check scrolls status")
@@ -161,12 +182,16 @@ func (c Current) launch(ctx context.Context, cfg config.Config, lock *datalock.L
 	pair := tokenPair{Schema: 1, Harness: cfg.HarnessToken, Agent: cfg.AgentToken}
 	ready := make(chan bool, 1)
 	go func() {
-		if err := json.NewEncoder(in).Encode(startup{ID: id, InstallID: c.Installation.InstallID, Config: cfg, Tokens: pair, DataLock: handle}); err != nil {
+		msg := startup{ID: id, InstallID: c.Installation.InstallID, Config: cfg, Tokens: pair, DataLock: handle}
+		if c.packageBinary != "" {
+			msg.PackageTag, msg.PackageRevision = c.Installation.Tag, c.Installation.Revision
+		}
+		if err := json.NewEncoder(in).Encode(msg); err != nil {
 			ready <- false
 			return
 		}
-		msg, err := bufio.NewReader(io.LimitReader(out, 64)).ReadString('\n')
-		ready <- err == nil && msg == "ready\n"
+		line, err := bufio.NewReader(io.LimitReader(out, 64)).ReadString('\n')
+		ready <- err == nil && line == "ready\n"
 	}()
 	select {
 	case <-ctx.Done():
@@ -209,7 +234,7 @@ func (c Current) launch(ctx context.Context, cfg config.Config, lock *datalock.L
 }
 
 // ReceiveStartup runs in the installed child, before opening the store.
-func ReceiveStartup(ctx context.Context, tag, revision string) (*Child, config.Config, string, error) {
+func (d Distribution) ReceiveStartup(ctx context.Context) (*Child, config.Config, string, error) {
 	var msg startup
 	var empty config.Config
 	invalid := errors.New("invalid managed launch")
@@ -217,12 +242,12 @@ func ReceiveStartup(ctx context.Context, tag, revision string) (*Child, config.C
 	if err != nil || info.Mode()&os.ModeNamedPipe == 0 || json.NewDecoder(os.Stdin).Decode(&msg) != nil || msg.ID == "" {
 		return nil, empty, "", invalid
 	}
-	c, err := Load()
-	if err != nil || c.Installation.InstallID != msg.InstallID || c.Installation.Tag != tag || c.Installation.Revision != revision || msg.Config.DataDir != c.Profile.DataDir {
+	if d.Manager != "" && (msg.PackageTag != d.tag || msg.PackageRevision != d.revision || msg.DataLock != 0) {
 		return nil, empty, "", invalid
 	}
-	exe, err := os.Executable()
-	if err != nil || filepath.Clean(exe) != c.binary() {
+	c, err := d.Load()
+	if err != nil || c.Installation.InstallID != msg.InstallID || c.Installation.Tag != d.tag || c.Installation.Revision != d.revision ||
+		msg.Config.DataDir != c.Profile.DataDir || d.executable != c.binary() {
 		return nil, empty, "", invalid
 	}
 	cfg := msg.Config

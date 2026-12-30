@@ -16,7 +16,7 @@ Wait up to 10 seconds. No confirmation is needed. Never force an exit.
 If the wait times out, check scrolls status and retry before replacing files.
 Exit codes: 0 stopped, absent or help, 1 failed or timed out, 2 invalid usage.`
 
-func runStop(ctx context.Context, args []string, logger *slog.Logger) int {
+func runStop(ctx context.Context, args []string, logger *slog.Logger, dist managed.Distribution) int {
 	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help") {
 		fmt.Println(stopHelp)
 		return 0
@@ -27,11 +27,11 @@ func runStop(ctx context.Context, args []string, logger *slog.Logger) int {
 	}
 	ctx, cancel := context.WithTimeout(ctx, shutdownTimeout)
 	defer cancel()
-	current, lock, err := managed.LockInstallation(ctx)
+	current, lock, err := dist.LockInstallation(ctx, false)
 	if err == nil {
 		defer lock.Close()
 		err = current.Stop(ctx)
-	} else if managed.Absent() {
+	} else if dist.Absent() {
 		fmt.Println("State: absent")
 		return 0
 	}

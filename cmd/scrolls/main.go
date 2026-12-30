@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"scrolls/internal/config"
+	"scrolls/internal/managed"
 	"scrolls/internal/release"
 )
 
@@ -43,14 +44,26 @@ func run(ctx context.Context, args []string, lookupEnv config.LookupEnvFunc, log
 		logger.Error("invalid build metadata: set both version and revision for a release")
 		return 1
 	}
+	dist, err := managed.DetectDistribution(version, revision)
+	if err != nil {
+		logger.Error("cannot determine installation type", slog.String("error", err.Error()))
+		return 1
+	}
 	if len(args) == 0 {
-		printUsage()
+		printUsage(dist)
 		return 2
 	}
 
 	cmd := args[0]
 	cmdArgs := args[1:]
 
+	if dist.Manager != "" {
+		switch cmd {
+		case "install", "uninstall", "update", "rollback":
+			packageHelp(dist.Manager)
+			return 1
+		}
+	}
 	switch cmd {
 	case "install":
 		return runInstall(ctx, cmdArgs, lookupEnv, logger)
@@ -61,16 +74,16 @@ func run(ctx context.Context, args []string, lookupEnv config.LookupEnvFunc, log
 	case "rollback":
 		return runRollback(ctx, cmdArgs, logger, os.Stdout)
 	case "start":
-		return runStart(ctx, cmdArgs, lookupEnv, logger)
+		return runStart(ctx, cmdArgs, lookupEnv, logger, dist)
 	case "status":
-		return runStatus(ctx, cmdArgs, logger)
+		return runStatus(ctx, cmdArgs, logger, dist)
 	case "stop":
-		return runStop(ctx, cmdArgs, logger)
+		return runStop(ctx, cmdArgs, logger, dist)
 	case "_managed":
 		if len(cmdArgs) != 0 {
 			return 2
 		}
-		return runChild(ctx, logger)
+		return runChild(ctx, logger, dist)
 	case "_trial":
 		if len(cmdArgs) != 0 {
 			return 2
@@ -84,17 +97,17 @@ func run(ctx context.Context, args []string, lookupEnv config.LookupEnvFunc, log
 		return runValidate(ctx, cmdArgs, lookupEnv, logger)
 	case "--version":
 		if len(cmdArgs) != 0 {
-			printUsage()
+			printUsage(dist)
 			return 2
 		}
 		_, _ = fmt.Fprintln(os.Stdout, versionLine())
 		return 0
 	case "-h", "--help", "help":
-		printUsage()
+		printUsage(dist)
 		return 0
 	default:
 		logger.Error("unknown command")
-		printUsage()
+		printUsage(dist)
 		return 2
 	}
 }
@@ -106,28 +119,38 @@ func versionLine() string {
 	return fmt.Sprintf("scrolls %s (revision %s)", version, revision)
 }
 
-func printUsage() {
+func packageHelp(manager string) {
+	fmt.Fprintf(os.Stderr, "Run scrolls start to initialize your private profile.\nStop Scrolls and back up the profile before %s upgrade scrolls or %s uninstall scrolls.\n", manager, manager)
+}
+
+func printUsage(dist managed.Distribution) {
 	_, _ = fmt.Fprintln(os.Stderr, `Usage: scrolls <command> [flags]
        scrolls --version
        scrolls --help
 
-Commands:
-  install   Install a verified release for this user (see scrolls install --help)
+Commands:`)
+	if dist.Manager == "" {
+		fmt.Fprintln(os.Stderr, `  install   Install a verified release for this user (see scrolls install --help)
   uninstall Remove the stopped application and keep user data and settings
   update    Update the managed installation or check releases with --check
-  rollback  Restore an earlier release and data, saving later writes separately
-  start     Start the installed server in the background
+  rollback  Restore an earlier release and data, saving later writes separately`)
+	}
+	fmt.Fprintln(os.Stderr, `  start     Start the installed server in the background
   status    Check the installed server without reading MCP tokens
   stop      Stop only this user's managed server and wait for exit
   serve     Run a portable server in this terminal with the read-only web UI
   reindex   Rebuild the SQLite index from disk
-  validate  Validate Markdown entities, links, and artifact manifests
-
+  validate  Validate Markdown entities, links, and artifact manifests`)
+	if dist.Manager == "" {
+		fmt.Fprintln(os.Stderr, `
 Managed installation:
   Read docs/first-run.md or docs/first-run.ru.md in the verified ZIP.
   Use the extracted program for install and uninstall. Use the installed
-  path for start, status, stop, update and rollback. PATH stays unchanged.
-  Run scrolls <command> --help for options and exit codes.
+  path for start, status, stop, update and rollback. PATH stays unchanged.`)
+	} else {
+		packageHelp(dist.Manager)
+	}
+	fmt.Fprintln(os.Stderr, `  Run scrolls <command> --help for options and exit codes.
 
 Access:
   Anyone who can reach the HTTP port can read projects, audit logs, SSE events

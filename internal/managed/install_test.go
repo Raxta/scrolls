@@ -23,7 +23,11 @@ const testRevision = "0123456789abcdef0123456789abcdef01234567"
 func TestMain(m *testing.M) {
 	if len(os.Args) == 2 && os.Args[1] == "_managed" {
 		// Hold the real child lock without ever announcing readiness.
-		child, _, _, err := ReceiveStartup(context.Background(), testVersion, testRevision)
+		d, err := DetectDistribution(testVersion, testRevision)
+		if err != nil {
+			os.Exit(1)
+		}
+		child, _, _, err := d.ReceiveStartup(context.Background())
 		if err != nil {
 			os.Exit(1)
 		}

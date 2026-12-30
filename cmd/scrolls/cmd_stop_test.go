@@ -97,7 +97,7 @@ func TestStopDuringMCPWrite(t *testing.T) {
 	short, cancelStop := context.WithTimeout(ctx, 800*time.Millisecond)
 	defer cancelStop()
 	var log bytes.Buffer
-	if code := runStop(short, nil, testLogger(&log)); code != 1 || !strings.Contains(log.String(), "stop timed out") {
+	if code := runStop(short, nil, testLogger(&log), managed.Distribution{}); code != 1 || !strings.Contains(log.String(), "stop timed out") {
 		t.Fatalf("expected timeout, got %d %s", code, log.String())
 	}
 	if state, err := current.Inspect(ctx); err != nil || state.State != "stopping" {
