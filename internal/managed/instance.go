@@ -1,6 +1,7 @@
 package managed
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"crypto/rand"
@@ -143,15 +144,16 @@ func (c Current) Inspect(ctx context.Context) (Instance, error) {
 }
 
 type Child struct {
-	current  Current
-	dataLock uintptr
-	lock     *datalock.Lock
-	listener net.Listener
-	key      string
-	cfg      config.Config
-	mu       sync.Mutex
-	instance Instance
-	stop     chan struct{}
+	startupInput *bufio.Reader
+	current      Current
+	dataLock     uintptr
+	lock         *datalock.Lock
+	listener     net.Listener
+	key          string
+	cfg          config.Config
+	mu           sync.Mutex
+	instance     Instance
+	stop         chan struct{}
 }
 
 // During maintenance both processes hold the same reservation until the
@@ -200,11 +202,9 @@ func (ch *Child) Ready(addr string) error {
 	if _, err := fmt.Fprintln(os.Stdout, "ready"); err != nil {
 		return err
 	}
-	var ack [1]byte
-	if n, err := os.Stdin.Read(ack[:]); err != nil || n != 1 || ack[0] != 1 {
-		return errors.New("launcher did not acknowledge readiness")
-	}
-	return nil
+	err := readStartupACK(ch.startupInput)
+	ch.startupInput = nil
+	return err
 }
 
 func (ch *Child) Running() error { return ch.setState("running", "") }

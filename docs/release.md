@@ -9,7 +9,7 @@ Use a new folder for the platform ZIP, `SHA256SUMS`, `manifest.json` and `manife
 Use a trusted checkout of the public release with Go 1.27 and an authenticated GitHub CLI. Confirm the public key fingerprint and revision with the owner through an independent channel. Never take a trust key or verifier from the download. Replace the sample tag, revision, folder and platform below. Run each command from the checkout and stop on any error.
 
 ```powershell
-$tag = 'v0.1.1'
+$tag = 'v0.1.2'
 $revision = '0123456789abcdef0123456789abcdef01234567'
 $target = 'windows-amd64'
 $dir = Join-Path $HOME 'Downloads\scrolls'
@@ -24,7 +24,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Release verification failed' }
 
 ```sh
 set -e
-tag=v0.1.1
+tag=v0.1.2
 revision=0123456789abcdef0123456789abcdef01234567
 target=linux-amd64
 dir="$HOME/Downloads/scrolls"
@@ -80,7 +80,7 @@ If the key is lost or compromised, suspend releases. Announce the revoked finger
 Use a separate clean copy of the public source on Linux with GNU Make, Python 3.9 or later, Go 1.27.4 and Node.js 26.15.1 with npm. Start each run in a new copy without `dist/release`. The example uses a fictional revision. To test a specific public candidate, use its full commit SHA.
 
 ```bash
-tag=v0.1.1
+tag=v0.1.2
 revision=0123456789abcdef0123456789abcdef01234567
 python3 -B -m unittest discover -s .github
 python3 .github/release.py build "$tag" "$revision"
@@ -92,7 +92,7 @@ These are the packaging and startup commands from [Release](../.github/workflows
 
 The build runs `make web-install` and `make build-all`, then compares the bytes of each file. Expect `SHA256SUMS` and three ZIP files named `scrolls-<tag>-<platform>.zip` in `dist/release`. The platforms are `windows-amd64`, `linux-amd64` and `darwin-arm64`. Each ZIP must contain only `scrolls.exe` or `scrolls`, `LICENSE`, `THIRD_PARTY_NOTICES.txt` and a `docs` directory with `first-run.md` (English) and `first-run.ru.md` (Russian).
 
-On Windows amd64 and macOS arm64, copy the whole `dist/release` directory to the same source revision. Repeat the `smoke` command. For PowerShell use `python .github/release.py smoke v0.1.1 0123456789abcdef0123456789abcdef01234567`. The check verifies the checksums, extracts the matching archive into a temporary directory and tests the version, help, empty server health and embedded JavaScript. The server uses a random port on `127.0.0.1` and temporary tokens. Follow the [first run guide](first-run.md) to test the user workflow.
+On Windows amd64 and macOS arm64, copy the whole `dist/release` directory to the same source revision. Repeat the `smoke` command. For PowerShell use `python .github/release.py smoke v0.1.2 0123456789abcdef0123456789abcdef01234567`. The check verifies the checksums, extracts the matching archive into a temporary directory and tests the version, help, empty server health and embedded JavaScript. The server uses a random port on `127.0.0.1` and temporary tokens. Follow the [first run guide](first-run.md) to test the user workflow.
 
 In another clean copy, press `Ctrl+C` during one platform build. The command must fail. The build creates `dist/release` only after all three builds finish. To test a failure after packaging, change a ZIP in a test copy. The `smoke` command must stop at the checksum check.
 
@@ -105,7 +105,7 @@ python3 .github/release.py manifest "$tag" "$revision"
 ## Release on GitHub
 
 1. Before pushing a tag, set rules for `v*` in `Raxta/scrolls`. Allow only release maintainers to create tags. Block updates and deletions. Enable immutable releases. A tag can move between API calls even with SHA checks. The `github.ref_protected` flag confirms the presence of rules, without checking their content.
-2. Provide changes, limitations, installation and upgrade steps in the [version file](../.github/notes/v0.1.1.md). Write the English section first, followed by the Russian translation. Use the base tag without `-rc.N` for the filename. Links use `{revision}` for the full SHA. Review the notices again after changes to Go, dependencies, platforms or ZIP contents.
+2. Provide changes, limitations, installation and upgrade steps in the [version file](../.github/notes/v0.1.2.md). Write the English section first, followed by the Russian translation. Use the base tag without `-rc.N` for the filename. Links use `{revision}` for the full SHA. Review the notices again after changes to Go, dependencies, platforms or ZIP contents.
 3. Enable the `release` environment for protected release tags only. Require owner approval and prevent bypass. Keep the workflow on the default branch. Never give pull requests access to release permissions. No private signing material belongs in Actions.
 4. After approval push a new protected tag, `vX.Y.Z` or `vX.Y.Z-rc.N`. Use decimal numbers without leading zeros. Start `N` at 1. The push runs `tag`, `ci`, `build`, all three `smoke` jobs and `attest`. It does not publish. After the last check the workflow creates and attests the candidate. Only `attest` has permission to request a signing identity and write attestations.
 5. Set `run_id` to the successful push run ID. Use the approved `tag` and `revision` in a new trusted checkout. The following command downloads that run's candidate and checks the workflow, source, archive hashes and GitHub attestations.

@@ -30,6 +30,24 @@ type startup struct {
 	DataLock                    uintptr
 }
 
+// Encode ends the startup object with LF. Decode alone can leave that LF
+// in the pipe, where it would be mistaken for the launcher's acknowledgement.
+func readStartup(input *bufio.Reader, msg *startup) error {
+	line, err := input.ReadBytes('\n')
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(line, msg)
+}
+
+func readStartupACK(input *bufio.Reader) error {
+	ack, err := input.ReadByte()
+	if err != nil || ack != 1 {
+		return errors.New("launcher did not acknowledge readiness")
+	}
+	return nil
+}
+
 func (c Current) binary() string {
 	if c.packageBinary != "" {
 		return c.packageBinary
@@ -239,7 +257,8 @@ func (d Distribution) ReceiveStartup(ctx context.Context) (*Child, config.Config
 	var empty config.Config
 	invalid := errors.New("invalid managed launch")
 	info, err := os.Stdin.Stat()
-	if err != nil || info.Mode()&os.ModeNamedPipe == 0 || json.NewDecoder(os.Stdin).Decode(&msg) != nil || msg.ID == "" {
+	input := bufio.NewReader(os.Stdin)
+	if err != nil || info.Mode()&os.ModeNamedPipe == 0 || readStartup(input, &msg) != nil || msg.ID == "" {
 		return nil, empty, "", invalid
 	}
 	if d.Manager != "" && (msg.PackageTag != d.tag || msg.PackageRevision != d.revision || msg.DataLock != 0) {
@@ -266,5 +285,6 @@ func (d Distribution) ReceiveStartup(ctx context.Context) (*Child, config.Config
 		return nil, empty, "", err
 	}
 	child.dataLock = msg.DataLock
+	child.startupInput = input
 	return child, cfg, c.Profile.DataIdentity, nil
 }
